@@ -142,6 +142,14 @@ function generateMessage(schedule = [], update, alert, details) {
           .map(({ begin, end }) => `🪫 <code>${begin} — ${end}</code>`)
       : schedule.map(({ begin, end }) => `🔋 <code>${begin} — ${end}</code>`)),
   ].join("\n")
+  const toMin = (t) => t.split(":")[0] * 60 + +t.split(":")[1]
+  const offMin = schedule
+    .filter(({ power }) => !power)
+    .reduce((sum, { begin, end }) => sum + toMin(end) - toMin(begin), 0)
+  const onMin = 24 * 60 - offMin
+  const onText = `💡 <b>Зі світлом:</b> ${Math.floor(onMin / 60)} год${
+    onMin % 60 ? ` ${onMin % 60} хв` : ""
+  }`
   // alert входить у scheduleText, щоб його поява/зникнення давали нове повідомлення
   const scheduleText = [alert, scheduleLines].filter(Boolean).join("\n\n")
 
@@ -151,7 +159,7 @@ function generateMessage(schedule = [], update, alert, details) {
       ? `${alert}\n<blockquote expandable>${details}</blockquote>`
       : alert,
     schedule.length &&
-      `⚡️ <b>Графік відключень на сьогодні:</b>\n${scheduleLines}`,
+      `⚡️ <b>Графік відключень на сьогодні:</b>\n${scheduleLines}\n\n${onText}`,
     `📢 <i>${update}</i>\n🤖 <i>${getCurrentTime()}</i>`,
   ]
     .filter(Boolean)
